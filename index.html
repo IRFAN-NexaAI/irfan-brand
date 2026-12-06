@@ -1191,6 +1191,153 @@
     #bgFx{animation:none !important;}
     #bgFx::before,#bgFx::after{animation:none !important;}
   }
+
+  /* ============================================================
+     GALAXY GLOW BUTTONS (red) — adapted from the "Galaxy Glow
+     Button" pin, recoloured from cyan/teal to crimson red.
+     Every .btn site-wide (hero CTAs, Visit, View project,
+     dialog actions, nav CTA, contact submit) plus the
+     flip-card buttons share this treatment. The theme toggle
+     is NOT a .btn and keeps its circular icon look.
+     Idle: flat near-black pill, thin flat medium-grey border,
+     no glow, no animation. Hover / tap (:active) / keyboard
+     focus: bright red glowing border (brightest on the top
+     edge), dark red centre-glow fill, a diffuse red halo via
+     box-shadow spilling above and below, and tiny white
+     sparkles (::before) that twinkle only while active.
+     Transition 0.35s so the glow blooms in and fades out.
+     ============================================================ */
+  .btn,.fb-back-btn,.flip-tap{
+    border-radius:999px;
+    font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:700;text-transform:uppercase;letter-spacing:.18em;
+    color:#f5f5f7;background:#101013;
+    border:1.5px solid #6d6d76;
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    overflow:visible;
+    transition:background .35s ease,border-color .35s ease,box-shadow .35s ease,color .35s ease,transform .35s ease;
+  }
+  .btn{font-size:13.5px;padding:15px 32px;line-height:1.25;}
+  .btn-nav{font-size:12.5px;padding:11px 22px;}
+  dialog.preview .p-close{
+    border-radius:50%;padding:0;width:44px;height:44px;min-height:44px;font-size:14px;letter-spacing:0;
+  }
+  /* kill the old looping shine sweep + pointer ripple */
+  .btn::before,.fb-back-btn::before,.flip-tap::before{
+    content:"";position:absolute;inset:-18px -10px;left:-10px;top:-18px;width:auto;height:auto;
+    z-index:-1;pointer-events:none;border-radius:999px;
+    background-image:
+      radial-gradient(circle at 12% 18%,rgba(255,255,255,.95) 0 1.6px,transparent 2.6px),
+      radial-gradient(circle at 30% 88%,rgba(255,255,255,.85) 0 1.2px,transparent 2.2px),
+      radial-gradient(circle at 52% 6%,rgba(255,255,255,.95) 0 1.8px,transparent 2.8px),
+      radial-gradient(circle at 71% 92%,rgba(255,255,255,.8) 0 1.3px,transparent 2.3px),
+      radial-gradient(circle at 88% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 2.6px),
+      radial-gradient(circle at 96% 70%,rgba(255,255,255,.75) 0 1.1px,transparent 2.1px);
+    background-repeat:no-repeat;opacity:0;transform:none;
+    transition:opacity .35s ease;animation:none;
+  }
+  .btn:hover,.btn:active,.btn:focus-visible,
+  .fb-back-btn:hover,.fb-back-btn:active,.fb-back-btn:focus-visible,
+  .flip-tap:hover,.flip-tap:active{
+    color:#fff;border-color:#ff2d55;
+    background:radial-gradient(130% 190% at 50% 50%,#6d0d21 0%,#33060f 52%,#0b0b0d 82%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,140,165,.95),
+      inset 0 0 0 1px rgba(255,45,85,.35),
+      inset 0 -10px 18px -12px rgba(255,45,85,.5),
+      0 0 10px rgba(255,45,85,.65),
+      0 0 30px rgba(255,45,85,.45),
+      0 0 64px 6px rgba(255,45,85,.30),
+      0 18px 34px -14px rgba(0,0,0,.75);
+    transform:translateY(-1px);outline:none;
+  }
+  .btn:hover::before,.btn:active::before,.btn:focus-visible::before,
+  .fb-back-btn:hover::before,.fb-back-btn:active::before,.fb-back-btn:focus-visible::before,
+  .flip-tap:hover::before,.flip-tap:active::before{
+    opacity:1;animation:galaxyTwinkle .75s ease-in-out infinite alternate;
+  }
+  @keyframes galaxyTwinkle{from{opacity:.35;}to{opacity:1;}}
+  .btn:active{transform:translateY(0) scale(.97);transition-duration:.12s;}
+  .btn .ripple{display:none !important;}
+  /* all former variants collapse into the one galaxy treatment */
+  .btn-red,.btn-ghost,.proj .btn,.proj .btn-red,.proj .btn-ghost,
+  html[data-theme="light"] .btn-ghost{
+    background:#101013;color:#f5f5f7;border-color:#6d6d76;
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .btn-red:hover,.btn-ghost:hover,.proj .btn:hover,
+  html[data-theme="light"] .btn-ghost:hover{color:#fff;}
+  /* flip-card buttons join the galaxy family */
+  .flip-tap{position:relative;isolation:isolate;animation:none;background:#101013;border:1.5px solid #6d6d76;font-size:11px;padding:11px 20px;}
+  .flip-tap svg{color:#ff2d55;}
+  .fb-back-btn{position:relative;isolation:isolate;font-size:12px;padding:12px 22px;}
+  .fb-back-btn svg{color:#ff2d55;}
+  .fb-back-btn:hover,.fb-back-btn:active,.fb-back-btn:focus-visible{background:radial-gradient(130% 190% at 50% 50%,#6d0d21 0%,#33060f 52%,#0b0b0d 82%);box-shadow:inset 0 2px 0 rgba(255,140,165,.95),0 0 10px rgba(255,45,85,.65),0 0 30px rgba(255,45,85,.45),0 0 64px 6px rgba(255,45,85,.30);}
+  /* contact submit — glowing red send icon beside the label */
+  #fSubmit{gap:10px;}
+  #fSubmit svg{color:#ff2d55;flex:none;filter:drop-shadow(0 0 5px rgba(255,45,85,.95)) drop-shadow(0 0 12px rgba(255,45,85,.55));}
+  #fSubmit.loading::after{border-color:rgba(255,255,255,.35);border-top-color:#fff;z-index:2;}
+  @media (prefers-reduced-motion: reduce){
+    .btn,.fb-back-btn,.flip-tap{transition:none;}
+    .btn:hover::before,.btn:active::before,.btn:focus-visible::before,
+    .fb-back-btn:hover::before,.flip-tap:hover::before{animation:none;opacity:1;}
+  }
+
+  /* ============================================================
+     CONTACT SLAB — adapted from the "Login Form" pin: the
+     whole contact section sits in one centered dark slab
+     card with a rotating RED glowing border (two bright
+     segments, one full rotation every 4s, red only — no
+     cyan), recessed inset-plate inputs, and a galaxy submit.
+     The slab stays dark in light mode too, so its text is
+     forced light inside the card.
+     ============================================================ */
+  @property --cb-angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
+  .contact-grid{
+    position:relative;isolation:isolate;
+    background:linear-gradient(160deg,#2d2d39 0%,#1d1d26 55%,#14141b 100%);
+    border:3px solid #0a0a0d;border-radius:18px;
+    padding:38px 36px;color:#f4f4f6;
+    box-shadow:0 34px 64px -18px rgba(0,0,0,.88),0 12px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -14px 28px -18px rgba(0,0,0,.8);
+  }
+  .contact-grid::before{
+    content:"";position:absolute;inset:-3px;border-radius:20px;z-index:-1;pointer-events:none;
+    background:conic-gradient(from var(--cb-angle),
+      transparent 0deg,#ff2d55 32deg,#ff8fa3 48deg,transparent 82deg,
+      transparent 180deg,#ff2d55 212deg,#8f0f22 238deg,transparent 272deg);
+    box-shadow:0 0 26px -2px rgba(255,45,85,.45);
+    animation:cbSpin 4s linear infinite;
+  }
+  @keyframes cbSpin{to{--cb-angle:360deg;}}
+  .contact .intro{color:#b9b9c4;}
+  .contact-grid .contact-links a,.contact-grid .contact-links .cl-static{
+    background:#1a1a22;border-color:#4a4a56;color:#f4f4f6;
+    box-shadow:inset 0 3px 9px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.05);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .contact-grid .contact-links a:hover{border-color:#ff2d55;}
+  .contact-grid .contact-links .cl-v{color:#f4f4f6;}
+  .contact-grid form.inquiry{
+    background:#22222c;border-color:#0c0c10;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 40px -22px rgba(0,0,0,.85);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .contact-grid form.inquiry label{color:#a9a9b6;}
+  .contact-grid form.inquiry input,.contact-grid form.inquiry textarea,.contact-grid form.inquiry select{
+    background:#15151c;border:1px solid #555562;border-radius:10px;color:#f4f4f6;
+    box-shadow:inset 0 3px 9px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.05);
+  }
+  .contact-grid form.inquiry input:focus,.contact-grid form.inquiry textarea:focus,.contact-grid form.inquiry select:focus{
+    border-color:rgba(255,45,85,.8);box-shadow:inset 0 3px 9px rgba(0,0,0,.7),0 0 0 3px rgba(255,45,85,.18),0 0 18px -2px rgba(255,45,85,.4);outline:none;
+  }
+  .contact-grid .form-note{color:#a9a9b6;}
+  .contact-grid .form-note.ok{color:#8fe38f;}
+  @media (max-width:900px){.contact-grid{padding:28px 20px;}}
+  @media (max-width:480px){.contact-grid{padding:24px 16px;}}
+  @media (prefers-reduced-motion: reduce){
+    .contact-grid::before{animation:none;}
+  }
 </style>
 </head>
 <body>
@@ -1809,7 +1956,7 @@
           <label>Your idea
             <textarea id="fMsg" placeholder="Tell me about the project…" required></textarea>
           </label>
-          <button class="btn btn-red" type="submit" id="fSubmit">Copy my inquiry</button>
+          <button class="btn btn-red" type="submit" id="fSubmit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send Message</span></button>
           <p class="form-note" id="formNote" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -2121,11 +2268,11 @@ var SITE_CONFIG = {
         if (submitBtn) {
           submitBtn.classList.remove('loading');
           submitBtn.classList.add('success');
-          var oldLabel = submitBtn.textContent;
+          var oldLabel = submitBtn.innerHTML;
           submitBtn.textContent = 'Inquiry copied ✓';
           setTimeout(function () {
             submitBtn.classList.remove('success');
-            submitBtn.textContent = oldLabel;
+            submitBtn.innerHTML = oldLabel;
             submitBtn.disabled = false;
           }, 2600);
         }
@@ -2275,7 +2422,7 @@ var SITE_CONFIG = {
   /* ---------- 9 · magnetic buttons (desktop) ---------- */
   if (fine && !reduce) {
     document.querySelectorAll('.hero-cta .btn, .soc .btn, .hl .btn, .btn-nav').forEach(function (btn) {
-      btn.style.transition = 'transform .35s cubic-bezier(.22,.61,.21,1)';
+      btn.style.transition = 'transform .35s cubic-bezier(.22,.61,.21,1),background .35s ease,border-color .35s ease,box-shadow .35s ease,color .35s ease';
       btn.addEventListener('mousemove', function (e) {
         var r = btn.getBoundingClientRect();
         btn.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.22) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.28) + 'px)';
