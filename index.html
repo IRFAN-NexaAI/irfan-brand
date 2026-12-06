@@ -22,6 +22,35 @@
     document.documentElement.style.colorScheme = t;
   })();
 </script>
+<script>
+  /* RANDOM BACKGROUND — a fresh pick on every load, never saved.
+     Runs pre-paint so the chosen style is in place from frame one.
+     The full style list + names live here and in the engine at
+     the end of <body>; keep the two lists in the same order. */
+  (function () {
+    var styles = [
+      { id: 'red-geometric', name: 'Red Geometric Lines + Particles' },
+      { id: 'red-aesthetic', name: 'Black & Red Aesthetic Waves' },
+      { id: 'red-grid', name: 'Red Grid on Black' },
+      { id: 'fire-glow', name: 'Red / Black Fire Glow' },
+      { id: 'starry-night', name: 'Starry Night Particles' },
+      { id: 'nebula', name: 'Dark Cosmic Nebula' },
+      { id: 'blue-lightning', name: 'Blue Lightning on Black' },
+      { id: 'blue-tech', name: 'Blue Tech Beams & Panels' },
+      { id: 'scifi-panel', name: 'Black Sci-Fi Panel Texture' },
+      { id: 'hex-neon', name: '3D Hexagons · Neon Glow' },
+      { id: 'mosaic-neon', name: 'Dark Mosaic Neon' },
+      { id: 'zen-circle', name: 'Zen Circle on Black' },
+      { id: 'red-orbs', name: 'Red Glowing Orbs' },
+      { id: 'floating-particles', name: 'Floating Particles / Stars' }
+    ];
+    var pick = styles[Math.floor(Math.random() * styles.length)];
+    document.documentElement.setAttribute('data-bg', pick.id);
+    document.documentElement.classList.add('bg-active');
+    window.__BG_PICK = pick;
+    window.__BG_STYLES = styles;
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1016,9 +1045,165 @@
   html[data-theme="light"] #cursorRing{background:rgba(21,21,23,.04);}
   /* the intro overlay stays dark in both modes — keep its sub-line readable */
   html[data-theme="light"] .intro-sub{color:#a0a0a0;}
+
+  /* ============================================================
+     RANDOM BACKGROUND SYSTEM — one of 14 styles per load,
+     chosen by the pre-paint script in <head> (html[data-bg]).
+     Layer stack: #bgLayer (fixed, z 0) → canvas / CSS fx →
+     #bgVeil dimmer → page content (main/footer already z 1).
+     CHOICE ON THEMES: dark mode shows the full animation;
+     light mode keeps the SAME random style but under a heavy
+     light veil (see [data-theme="light"] rules below), so it
+     reads as a faint tint and text stays perfectly legible —
+     cleaner than swapping in a different light-only style.
+     ============================================================ */
+  #bgLayer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#040405;}
+  #bgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  #bgFx{position:absolute;inset:0;overflow:hidden;}
+  /* the readability veil — content always sits above this */
+  #bgVeil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,6,.66),rgba(4,4,6,.78) 45%,rgba(4,4,6,.7));}
+  html[data-theme="light"] #bgLayer{background:#e9e9ee;}
+  html[data-theme="light"] #bgVeil{background:linear-gradient(180deg,rgba(244,244,245,.88),rgba(244,244,245,.93) 45%,rgba(244,244,245,.9));}
+  /* let the fixed background show through the solid sections */
+  html.bg-active body{background:transparent;}
+  html.bg-active .hero{background:rgba(8,8,8,.42);}
+  html.bg-active .work-sec,html.bg-active .skills-sec,html.bg-active .process-sec,html.bg-active .platforms{background:rgba(10,10,13,.5);}
+  html[data-theme="light"].bg-active .hero{background:rgba(244,244,245,.35);}
+  html[data-theme="light"].bg-active .work-sec,html[data-theme="light"].bg-active .skills-sec,
+  html[data-theme="light"].bg-active .process-sec,html[data-theme="light"].bg-active .platforms{background:rgba(233,233,238,.4);}
+  /* footer label naming the style that loaded */
+  footer .f-bg{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin:10px 0 0;}
+  footer .f-bg b{color:var(--red);font-weight:700;}
+
+  /* ---- 2 · black & red aesthetic — slow drifting waves ---- */
+  html[data-bg="red-aesthetic"] #bgFx{
+    background:
+      radial-gradient(60% 42% at 18% 78%,rgba(255,53,72,.34),transparent 65%),
+      radial-gradient(55% 40% at 84% 22%,rgba(160,8,26,.4),transparent 65%),
+      radial-gradient(70% 50% at 55% 55%,rgba(90,4,14,.35),transparent 70%);
+    background-size:160% 160%,170% 170%,150% 150%;
+    animation:bgWaves 26s ease-in-out infinite alternate;
+  }
+  @keyframes bgWaves{from{background-position:0% 60%,100% 20%,50% 40%;}to{background-position:70% 30%,20% 80%,60% 70%;}}
+
+  /* ---- 3 · red grid on black — perspective-style moving grid ---- */
+  html[data-bg="red-grid"] #bgFx{
+    background:
+      linear-gradient(rgba(255,53,72,.20) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,53,72,.20) 1px,transparent 1px),
+      radial-gradient(70% 55% at 50% 42%,rgba(255,53,72,.10),transparent 70%);
+    background-size:52px 52px,52px 52px,100% 100%;
+    animation:bgGrid 7s linear infinite;
+  }
+  @keyframes bgGrid{from{background-position:0 0,0 0,0 0;}to{background-position:0 52px,0 0,0 0;}}
+
+  /* ---- 4 · fire-horror glow — embers of light low on the page ---- */
+  html[data-bg="fire-glow"] #bgFx{
+    background:
+      radial-gradient(55% 34% at 22% 108%,rgba(255,64,30,.42),transparent 65%),
+      radial-gradient(60% 36% at 78% 112%,rgba(255,53,72,.36),transparent 65%),
+      radial-gradient(40% 26% at 50% 115%,rgba(255,120,40,.22),transparent 65%);
+    animation:bgFire 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes bgFire{from{opacity:.72;transform:scale(1);}to{opacity:1;transform:scale(1.05) translateY(-6px);}}
+
+  /* ---- 6 · cosmic nebula — slow drifting colour clouds ---- */
+  html[data-bg="nebula"] #bgFx{
+    background:
+      radial-gradient(48% 38% at 22% 30%,rgba(96,52,160,.5),transparent 66%),
+      radial-gradient(52% 42% at 78% 62%,rgba(24,80,140,.48),transparent 66%),
+      radial-gradient(40% 34% at 58% 18%,rgba(255,53,72,.20),transparent 66%),
+      radial-gradient(46% 40% at 38% 84%,rgba(16,110,110,.32),transparent 66%);
+    filter:blur(28px);transform:scale(1.15);
+    animation:bgNebula 34s ease-in-out infinite alternate;
+  }
+  @keyframes bgNebula{from{transform:scale(1.15) translate(-1.5%,-1%);}to{transform:scale(1.24) translate(2%,1.5%);}}
+
+  /* ---- 8 · blue tech beams / panels ---- */
+  html[data-bg="blue-tech"] #bgFx{
+    background:
+      linear-gradient(115deg,transparent 42%,rgba(56,150,255,.16) 47%,rgba(56,150,255,.03) 52%,transparent 57%),
+      linear-gradient(115deg,transparent 66%,rgba(56,150,255,.12) 70%,transparent 75%),
+      repeating-linear-gradient(60deg,rgba(80,170,255,.07) 0 2px,transparent 2px 74px),
+      repeating-linear-gradient(-60deg,rgba(80,170,255,.07) 0 2px,transparent 2px 74px);
+    background-size:220% 100%,220% 100%,100% 100%,100% 100%;
+    animation:bgBeams 18s linear infinite;
+  }
+  @keyframes bgBeams{from{background-position:110% 0,130% 0,0 0,0 0;}to{background-position:-110% 0,-90% 0,0 0,0 0;}}
+
+  /* ---- 9 · black sci-fi panel texture ---- */
+  html[data-bg="scifi-panel"] #bgFx{
+    background:
+      linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,transparent 0 46%,rgba(255,53,72,.10) 46% calc(46% + 2px),transparent calc(46% + 2px)),
+      radial-gradient(60% 45% at 50% 0%,rgba(120,140,170,.10),transparent 70%);
+    background-size:118px 118px,118px 118px,100% 100%,100% 100%;
+    animation:bgPanel 11s ease-in-out infinite alternate;
+  }
+  @keyframes bgPanel{from{opacity:.75;}to{opacity:1;}}
+
+  /* ---- 11 · dark mosaic neon — subtle shifting tiles ---- */
+  html[data-bg="mosaic-neon"] #bgFx{
+    background:
+      repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,53,72,.10) 0deg 12deg,rgba(40,120,255,.08) 12deg 24deg,rgba(150,60,255,.07) 24deg 36deg,rgba(20,200,170,.06) 36deg 48deg);
+    background-size:190px 190px;
+    animation:bgMosaic 30s linear infinite;
+  }
+  @keyframes bgMosaic{from{background-position:0 0;}to{background-position:190px 95px;}}
+
+  /* ---- 12 · zen circle — one minimal ring, slow breath ---- */
+  html[data-bg="zen-circle"] #bgFx::before{
+    content:"";position:absolute;left:50%;top:46%;width:min(72vmin,620px);height:min(72vmin,620px);
+    transform:translate(-50%,-50%);border-radius:50%;
+    border:2px solid rgba(255,255,255,.20);
+    border-top-color:rgba(255,53,72,.65);border-right-color:rgba(255,255,255,.07);
+    animation:bgZen 46s linear infinite;
+  }
+  html[data-bg="zen-circle"] #bgFx::after{
+    content:"";position:absolute;left:50%;top:46%;width:min(52vmin,440px);height:min(52vmin,440px);
+    transform:translate(-50%,-50%);border-radius:50%;
+    border:1px solid rgba(255,255,255,.10);
+    animation:bgZenPulse 7s ease-in-out infinite alternate;
+  }
+  @keyframes bgZen{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+  @keyframes bgZenPulse{from{opacity:.5;}to{opacity:1;}}
+  html[data-theme="light"][data-bg="zen-circle"] #bgFx::before{border-color:rgba(21,21,23,.18);border-top-color:rgba(224,17,36,.55);border-right-color:rgba(21,21,23,.06);}
+  html[data-theme="light"][data-bg="zen-circle"] #bgFx::after{border-color:rgba(21,21,23,.1);}
+
+  /* ---- 13 · red glowing orbs — luxury soft float ---- */
+  html[data-bg="red-orbs"] #bgFx{
+    background:
+      radial-gradient(240px 240px at 16% 24%,rgba(255,53,72,.34),transparent 68%),
+      radial-gradient(320px 320px at 84% 66%,rgba(200,20,45,.30),transparent 68%),
+      radial-gradient(170px 170px at 66% 16%,rgba(255,110,90,.22),transparent 68%),
+      radial-gradient(200px 200px at 30% 84%,rgba(255,53,72,.24),transparent 68%);
+    animation:bgOrbs 24s ease-in-out infinite alternate;
+  }
+  @keyframes bgOrbs{from{transform:translateY(0) scale(1);}to{transform:translateY(-26px) scale(1.06);}}
+
+  /* canvas styles get a plain fx layer (engine draws everything) */
+  html[data-bg="red-geometric"] #bgFx,html[data-bg="starry-night"] #bgFx,
+  html[data-bg="blue-lightning"] #bgFx,html[data-bg="hex-neon"] #bgFx,
+  html[data-bg="floating-particles"] #bgFx{background:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    #bgFx{animation:none !important;}
+    #bgFx::before,#bgFx::after{animation:none !important;}
+  }
 </style>
 </head>
 <body>
+
+<!-- RANDOM BACKGROUND — fixed layer behind all content; the style
+     for this visit was picked pre-paint in <head> (html[data-bg]).
+     Canvas styles draw on #bgCanvas, CSS styles live in #bgFx,
+     and #bgVeil always dims the result so text stays readable. -->
+<div id="bgLayer" aria-hidden="true">
+  <canvas id="bgCanvas"></canvas>
+  <div id="bgFx"></div>
+  <div id="bgVeil"></div>
+</div>
 
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-sweep"></div>
@@ -1671,6 +1856,7 @@
       <a href="https://www.tiktok.com/@irfan_gd" target="_blank" rel="noopener" style="color:inherit;">@irfan_gd</a> <span class="dot">•</span>
       <a href="https://www.tiktok.com/@xremix.music" target="_blank" rel="noopener" style="color:inherit;">@xremix.music</a>
     </p>
+    <p class="f-bg">Background this visit · <b id="bgName">—</b> · a new one loads every visit</p>
   </div>
 </footer>
 
@@ -2215,6 +2401,183 @@ var SITE_CONFIG = {
     sync();
     setTimeout(function () { root.classList.remove('theme-switching'); }, 520);
   });
+})();
+</script>
+
+<script>
+/* ============================================================
+   RANDOM BACKGROUND ENGINE — reads the pre-paint pick
+   (window.__BG_PICK, html[data-bg]), names it in the footer,
+   and runs the lightweight animation for it:
+   · CSS styles (waves, grid, fire, nebula, beams, panels,
+     mosaic, zen, orbs) animate via the stylesheet — no JS loop.
+   · Canvas styles (geometric, starry, lightning, hexagons,
+     floating particles) share one rAF loop, DPR-capped,
+     paused when the tab is hidden. Reduced motion draws a
+     single static frame and stops.
+   ============================================================ */
+(function () {
+  var pick = window.__BG_PICK;
+  if (!pick) return;
+  var label = document.getElementById('bgName');
+  if (label) label.textContent = pick.name;
+
+  var CANVAS_STYLES = {
+    'red-geometric': 1, 'starry-night': 1, 'blue-lightning': 1,
+    'hex-neon': 1, 'floating-particles': 1
+  };
+  if (!CANVAS_STYLES[pick.id]) return; /* CSS-driven style */
+
+  var canvas = document.getElementById('bgCanvas');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, raf = 0, running = false, t = 0;
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    init();
+  }
+
+  /* ---- per-style state ---- */
+  var pts = [], stars = [], bolt = null, nextBolt = 0;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function init() {
+    var i, n;
+    if (pick.id === 'red-geometric') {
+      pts = []; n = Math.min(52, Math.max(26, Math.round(W * H / 26000)));
+      for (i = 0; i < n; i++) pts.push({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.22, .22), vy: rnd(-.22, .22), r: rnd(1, 2.4) });
+    } else if (pick.id === 'starry-night' || pick.id === 'floating-particles') {
+      stars = []; n = pick.id === 'starry-night' ? Math.min(150, Math.round(W * H / 9000)) : 60;
+      for (i = 0; i < n; i++) stars.push({ x: rnd(0, W), y: rnd(0, H), r: rnd(.6, 2), p: rnd(0, 6.28), s: rnd(.4, 1.4), vy: rnd(-.16, -.04) });
+    }
+  }
+
+  function drawGeometric() {
+    ctx.clearRect(0, 0, W, H);
+    var i, j, a, b, dx, dy, d;
+    for (i = 0; i < pts.length; i++) {
+      a = pts[i];
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > W) a.vx *= -1;
+      if (a.y < 0 || a.y > H) a.vy *= -1;
+      for (j = i + 1; j < pts.length; j++) {
+        b = pts[j]; dx = a.x - b.x; dy = a.y - b.y; d = dx * dx + dy * dy;
+        if (d < 12100) {
+          ctx.strokeStyle = 'rgba(255,53,72,' + (0.34 * (1 - d / 12100)).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(255,90,105,.85)';
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.283); ctx.fill();
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, W, H);
+    var floating = pick.id === 'floating-particles';
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      s.y += s.vy; if (s.y < -4) { s.y = H + 4; s.x = rnd(0, W); }
+      var tw = .35 + .65 * Math.abs(Math.sin(t * .001 * s.s + s.p));
+      ctx.fillStyle = floating
+        ? 'rgba(255,' + (140 + Math.round(80 * tw)) + ',' + (150 + Math.round(60 * tw)) + ',' + (0.25 + 0.5 * tw).toFixed(3) + ')'
+        : 'rgba(235,240,255,' + (0.2 + 0.65 * tw).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      if (!floating && s.r > 1.6) { /* tiny cross sparkle on the biggest stars */
+        ctx.strokeStyle = 'rgba(235,240,255,' + (0.25 * tw).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(s.x - 5, s.y); ctx.lineTo(s.x + 5, s.y);
+        ctx.moveTo(s.x, s.y - 5); ctx.lineTo(s.x, s.y + 5);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function makeBolt() {
+    var x = rnd(W * .2, W * .8), y = 0, segs = [{ x: x, y: y }];
+    while (y < H * rnd(.45, .7)) {
+      y += rnd(26, 60); x += rnd(-34, 34);
+      segs.push({ x: x, y: y });
+    }
+    return { segs: segs, life: 1 };
+  }
+  function drawLightning(now) {
+    ctx.clearRect(0, 0, W, H);
+    if (!bolt && now > nextBolt) { bolt = makeBolt(); nextBolt = now + rnd(2600, 5600); }
+    if (bolt) {
+      bolt.life -= .09;
+      if (bolt.life <= 0) { bolt = null; return; }
+      var a = Math.max(0, bolt.life);
+      ctx.save();
+      ctx.shadowColor = 'rgba(90,170,255,.95)'; ctx.shadowBlur = 18;
+      ctx.strokeStyle = 'rgba(165,215,255,' + (0.9 * a).toFixed(3) + ')';
+      ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      bolt.segs.forEach(function (p, i) { i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * a).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+      /* one short branch off the middle segment */
+      var mid = bolt.segs[Math.floor(bolt.segs.length / 2)];
+      if (mid) {
+        ctx.strokeStyle = 'rgba(140,200,255,' + (0.5 * a).toFixed(3) + ')';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(mid.x, mid.y);
+        ctx.lineTo(mid.x + 52, mid.y + 44); ctx.lineTo(mid.x + 74, mid.y + 92); ctx.stroke();
+      }
+    }
+  }
+
+  function drawHex(now) {
+    ctx.clearRect(0, 0, W, H);
+    var R = 34, w = R * 1.74, h = R * 1.5, row, col, cx, cy, k;
+    ctx.lineWidth = 1;
+    for (row = -1; row * h < H + R; row++) {
+      for (col = -1; col * w < W + R; col++) {
+        cx = col * w + (row % 2 ? w / 2 : 0); cy = row * h;
+        var pulse = .5 + .5 * Math.sin(now * .0006 + (cx + cy) * .012);
+        ctx.strokeStyle = 'rgba(255,53,72,' + (0.05 + 0.16 * pulse).toFixed(3) + ')';
+        ctx.beginPath();
+        for (k = 0; k < 6; k++) {
+          var ang = Math.PI / 3 * k + Math.PI / 6;
+          var px = cx + R * .92 * Math.cos(ang), py = cy + R * .92 * Math.sin(ang);
+          k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+        if (pulse > .93) { ctx.fillStyle = 'rgba(64,160,255,.06)'; ctx.fill(); }
+      }
+    }
+  }
+
+  function frame(now) {
+    t = now || 0;
+    if (pick.id === 'red-geometric') drawGeometric();
+    else if (pick.id === 'starry-night' || pick.id === 'floating-particles') drawStars();
+    else if (pick.id === 'blue-lightning') drawLightning(t);
+    else if (pick.id === 'hex-neon') drawHex(t);
+    if (!reduce && running) raf = window.requestAnimationFrame(frame);
+  }
+  function start() { if (!running && !reduce) { running = true; raf = window.requestAnimationFrame(frame); } }
+  function stop() { running = false; if (raf) window.cancelAnimationFrame(raf); }
+
+  resize();
+  window.addEventListener('resize', function () { resize(); if (reduce) frame(600); });
+  if (reduce) {
+    if (pick.id === 'blue-lightning') { bolt = makeBolt(); bolt.life = .8; }
+    frame(600); /* one static frame, no loop */
+  } else {
+    start();
+    document.addEventListener('visibilitychange', function () {
+      document.hidden ? stop() : start();
+    });
+  }
 })();
 </script>
 
