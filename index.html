@@ -23,10 +23,11 @@
   })();
 </script>
 <script>
-  /* RANDOM BACKGROUND — a fresh pick on every load, never saved.
-     Runs pre-paint so the chosen style is in place from frame one.
-     The full style list + names live here and in the engine at
-     the end of <body>; keep the two lists in the same order. */
+  /* LOOPING BACKGROUND — a random style opens the visit, then
+     the engine at the end of <body> cycles through all 14 styles
+     in order, one live at a time, looping forever. Runs pre-paint
+     so the first style is in place from frame one. The full style
+     list + names live here; the engine reads window.__BG_STYLES. */
   (function () {
     var styles = [
       { id: 'red-geometric', name: 'Red Geometric Lines + Particles' },
@@ -1137,8 +1138,11 @@
   html[data-theme="light"] .intro-sub{color:#a0a0a0;}
 
   /* ============================================================
-     RANDOM BACKGROUND SYSTEM — one of 14 styles per load,
-     chosen by the pre-paint script in <head> (html[data-bg]).
+     LOOPING BACKGROUND SYSTEM — all 14 styles play in a loop,
+     one live at a time: the pre-paint script in <head> picks the
+     opening style (html[data-bg]) and the engine cycles on from
+     there, crossfading between styles (see the fade rules and
+     the engine at the end of <body>).
      Layer stack: #bgLayer (fixed, z 0) → canvas / CSS fx →
      #bgVeil dimmer → page content (main/footer already z 1).
      CHOICE ON THEMES: dark mode shows the full animation;
@@ -1160,6 +1164,14 @@
   #bgVeil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,6,.16),rgba(4,4,6,.30) 45%,rgba(4,4,6,.24));}
   html[data-theme="light"] #bgLayer{background:#e9e9ee;}
   html[data-theme="light"] #bgVeil{background:linear-gradient(180deg,rgba(244,244,245,.52),rgba(244,244,245,.64) 45%,rgba(244,244,245,.58));}
+  /* loop crossfade — the canvas + fx fade out together, the
+     engine swaps the style while they are fully invisible, then
+     they fade back in. Two styles are never on screen at once:
+     exactly one background is live at any moment. The veil and
+     the layer base stay put, so the dip reads as a soft fade
+     through the page base colour, never a flash. */
+  #bgCanvas,#bgFx{transition:opacity .85s ease;}
+  html.bg-fading #bgCanvas,html.bg-fading #bgFx{opacity:0;}
   /* let the fixed background show through the solid sections */
   html.bg-active body{background:transparent;}
   html.bg-active .hero{background:rgba(8,8,8,.28);}
@@ -1167,7 +1179,7 @@
   html[data-theme="light"].bg-active .hero{background:rgba(244,244,245,.26);}
   html[data-theme="light"].bg-active .work-sec,html[data-theme="light"].bg-active .skills-sec,
   html[data-theme="light"].bg-active .process-sec,html[data-theme="light"].bg-active .platforms{background:rgba(233,233,238,.3);}
-  /* footer label naming the style that loaded */
+  /* footer label naming the style live right now */
   footer .f-bg{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin:10px 0 0;}
   footer .f-bg b{color:var(--red);font-weight:700;}
 
@@ -1889,10 +1901,12 @@
 </head>
 <body>
 
-<!-- RANDOM BACKGROUND — fixed layer behind all content; the style
-     for this visit was picked pre-paint in <head> (html[data-bg]).
-     Canvas styles draw on #bgCanvas, CSS styles live in #bgFx,
-     and #bgVeil always dims the result so text stays readable. -->
+<!-- LOOPING BACKGROUND — fixed layer behind all content. The
+     opening style was picked pre-paint in <head> (html[data-bg]);
+     the engine then cycles through all 14 styles in a loop, one
+     live at a time. Canvas styles draw on #bgCanvas, CSS styles
+     live in #bgFx, and #bgVeil always dims the result lightly
+     so text stays readable. -->
 <div id="bgLayer" aria-hidden="true">
   <canvas id="bgCanvas"></canvas>
   <div id="bgFx"></div>
@@ -2124,6 +2138,9 @@
           <div class="plat">Facebook</div>
           <h3>IRFAN GD</h3>
           <p class="handle">The <b>IRFAN GD</b> Facebook Page</p>
+          <div class="links">
+            <a class="btn btn-red" href="https://www.facebook.com/XITIXPresents" target="_blank" rel="noopener">Visit</a>
+          </div>
         </div>
 
         <div class="hl" data-rv="up">
@@ -2140,24 +2157,36 @@
           <div class="plat">Amazon</div>
           <h3>Amazon Storefront</h3>
           <p class="handle">IRFAN on the <b>Amazon Storefront</b></p>
+          <div class="links">
+            <a class="btn btn-ghost" href="#contact">Contact</a>
+          </div>
         </div>
 
         <div class="hl" data-rv="up">
           <div class="plat">AliExpress</div>
           <h3>AliExpress</h3>
           <p class="handle">IRFAN on <b>AliExpress</b></p>
+          <div class="links">
+            <a class="btn btn-ghost" href="#contact">Contact</a>
+          </div>
         </div>
 
         <div class="hl" data-rv="up">
           <div class="plat">Pinterest</div>
           <h3>Pinterest</h3>
           <p class="handle">IRFAN on <b>Pinterest</b></p>
+          <div class="links">
+            <a class="btn btn-red" href="https://pin.it/2Mt5IG13B" target="_blank" rel="noopener">Visit</a>
+          </div>
         </div>
 
         <div class="hl" data-rv="up">
           <div class="plat">Article.pk · Writing</div>
           <h3>NEXA AI Tools</h3>
           <p class="handle"><b>@nexaaitools</b> — AI tools articles published on <b>Article.pk</b></p>
+          <div class="links">
+            <a class="btn btn-ghost" href="#contact">Contact</a>
+          </div>
         </div>
 
       </div>
@@ -2671,7 +2700,7 @@
       <a href="https://www.tiktok.com/@irfan_gd" target="_blank" rel="noopener" style="color:inherit;">@irfan_gd</a> <span class="dot">•</span>
       <a href="https://www.tiktok.com/@xremix.music" target="_blank" rel="noopener" style="color:inherit;">@xremix.music</a>
     </p>
-    <p class="f-bg">Background this visit · <b id="bgName">—</b> · a new one loads every visit</p>
+    <p class="f-bg">Background live now · <b id="bgName">—</b> · one at a time, looping through all 14 styles</p>
   </div>
 </footer>
 
@@ -3331,32 +3360,43 @@ var SITE_CONFIG = {
 
 <script>
 /* ============================================================
-   RANDOM BACKGROUND ENGINE — reads the pre-paint pick
-   (window.__BG_PICK, html[data-bg]), names it in the footer,
-   and runs the lightweight animation for it:
+   LOOPING BACKGROUND ENGINE — starts from the pre-paint pick
+   (window.__BG_PICK, html[data-bg]), then cycles through all
+   14 styles in order, forever: each style plays live for ~10s,
+   the layer fades out, the style swaps while invisible, and
+   the next fades in — so exactly ONE background is ever live
+   at a time. The footer label always names the live style.
    · CSS styles (waves, grid, fire, nebula, beams, panels,
      mosaic, zen, orbs) animate via the stylesheet — no JS loop.
    · Canvas styles (geometric, starry, lightning, hexagons,
      floating particles) share one rAF loop, DPR-capped,
-     paused when the tab is hidden. Reduced motion draws a
-     single static frame and stops.
+     paused when the tab is hidden. Reduced motion never
+     cycles: it keeps the opening style and, for canvas styles,
+     draws a single static frame and stops.
    ============================================================ */
 (function () {
+  var styles = window.__BG_STYLES;
   var pick = window.__BG_PICK;
-  if (!pick) return;
+  if (!styles || !pick) return;
+  var root = document.documentElement;
   var label = document.getElementById('bgName');
-  if (label) label.textContent = pick.name;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var CANVAS_STYLES = {
     'red-geometric': 1, 'starry-night': 1, 'blue-lightning': 1,
     'hex-neon': 1, 'floating-particles': 1
   };
-  if (!CANVAS_STYLES[pick.id]) return; /* CSS-driven style */
+
+  /* the style live right now — opens on the pre-paint pick,
+     then advances through the list in order, looping forever */
+  var idx = 0, si;
+  for (si = 0; si < styles.length; si++) if (styles[si].id === pick.id) idx = si;
+  var current = styles[idx];
+  function setLabel() { if (label) label.textContent = current.name; }
 
   var canvas = document.getElementById('bgCanvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 0, H = 0, raf = 0, running = false, t = 0;
 
   function resize() {
@@ -3375,12 +3415,12 @@ var SITE_CONFIG = {
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function init() {
     var i, n;
-    if (pick.id === 'red-geometric') {
+    if (current.id === 'red-geometric') {
       pts = []; n = Math.min(52, Math.max(26, Math.round(W * H / 26000)));
       for (i = 0; i < n; i++) pts.push({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.22, .22), vy: rnd(-.22, .22), r: rnd(1, 2.4) });
-    } else if (pick.id === 'starry-night' || pick.id === 'floating-particles') {
-      stars = []; n = pick.id === 'starry-night' ? Math.min(150, Math.round(W * H / 9000)) : 60;
-      for (i = 0; i < n; i++) stars.push({ x: rnd(0, W), y: rnd(0, H), r: pick.id === 'floating-particles' ? rnd(1.4, 3.4) : rnd(.6, 2), p: rnd(0, 6.28), s: rnd(.4, 1.4), vy: rnd(-.16, -.04) });
+    } else if (current.id === 'starry-night' || current.id === 'floating-particles') {
+      stars = []; n = current.id === 'starry-night' ? Math.min(150, Math.round(W * H / 9000)) : 60;
+      for (i = 0; i < n; i++) stars.push({ x: rnd(0, W), y: rnd(0, H), r: current.id === 'floating-particles' ? rnd(1.4, 3.4) : rnd(.6, 2), p: rnd(0, 6.28), s: rnd(.4, 1.4), vy: rnd(-.16, -.04) });
     }
   }
 
@@ -3407,7 +3447,7 @@ var SITE_CONFIG = {
 
   function drawStars() {
     ctx.clearRect(0, 0, W, H);
-    var floating = pick.id === 'floating-particles';
+    var floating = current.id === 'floating-particles';
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       s.y += s.vy; if (s.y < -4) { s.y = H + 4; s.x = rnd(0, W); }
@@ -3495,25 +3535,69 @@ var SITE_CONFIG = {
 
   function frame(now) {
     t = now || 0;
-    if (pick.id === 'red-geometric') drawGeometric();
-    else if (pick.id === 'starry-night' || pick.id === 'floating-particles') drawStars();
-    else if (pick.id === 'blue-lightning') drawLightning(t);
-    else if (pick.id === 'hex-neon') drawHex(t);
+    if (current.id === 'red-geometric') drawGeometric();
+    else if (current.id === 'starry-night' || current.id === 'floating-particles') drawStars();
+    else if (current.id === 'blue-lightning') drawLightning(t);
+    else if (current.id === 'hex-neon') drawHex(t);
     if (!reduce && running) raf = window.requestAnimationFrame(frame);
   }
   function start() { if (!running && !reduce) { running = true; raf = window.requestAnimationFrame(frame); } }
   function stop() { running = false; if (raf) window.cancelAnimationFrame(raf); }
 
-  resize();
-  window.addEventListener('resize', function () { resize(); if (reduce) frame(600); });
-  if (reduce) {
-    if (pick.id === 'blue-lightning') { bolt = makeBolt(); bolt.life = .8; }
-    frame(600); /* one static frame, no loop */
-  } else {
-    start();
-    document.addEventListener('visibilitychange', function () {
-      document.hidden ? stop() : start();
-    });
+  /* make a style live: name it in the footer, point the CSS at
+     it via html[data-bg], reset the canvas, and (for canvas
+     styles) seed + run its animation. CSS styles need no JS —
+     the stylesheet animates them once data-bg points at them. */
+  function applyStyle(style) {
+    current = style;
+    root.setAttribute('data-bg', style.id);
+    setLabel();
+    stop();
+    ctx.clearRect(0, 0, W, H);
+    bolt = null; nextBolt = 0;
+    if (!CANVAS_STYLES[style.id]) return; /* CSS-driven style */
+    resize(); /* sizes the canvas + re-seeds this style's state */
+    if (reduce) {
+      if (style.id === 'blue-lightning') { bolt = makeBolt(); bolt.life = .8; }
+      frame(600); /* one static frame, no loop */
+    } else if (!document.hidden) {
+      start();
+    }
+  }
+
+  window.addEventListener('resize', function () {
+    if (!CANVAS_STYLES[current.id]) return;
+    resize();
+    if (reduce) frame(600);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!CANVAS_STYLES[current.id]) return;
+    if (document.hidden) stop();
+    else if (!reduce) start();
+  });
+
+  applyStyle(current);
+
+  /* ---- the loop: each style stays live ~10s, then the layer
+     fades out, the style swaps while fully invisible, and the
+     next style fades in — through all 14, back to the first,
+     forever. Exactly one background is live at any moment.
+     Reduced motion never cycles: the opening style stays. ---- */
+  if (!reduce) {
+    var HOLD_MS = 10000, FADE_MS = 880;
+    var cycle = function () {
+      window.setTimeout(function () {
+        if (document.hidden) { cycle(); return; }
+        root.classList.add('bg-fading');
+        window.setTimeout(function () {
+          idx = (idx + 1) % styles.length;
+          applyStyle(styles[idx]);
+          root.classList.remove('bg-fading');
+          cycle();
+        }, FADE_MS);
+      }, HOLD_MS);
+    };
+    cycle();
   }
 })();
 </script>
