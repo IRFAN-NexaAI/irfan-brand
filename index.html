@@ -1717,6 +1717,148 @@
     .flip-front-ui .flip-tap,.flip-front-ui .flip-tap::before,.flip-front-ui .flip-tap::after{transition:none;}
     .flip-front:hover .flip-tap::after,.flip-front:active .flip-tap::after,.flip-front:focus-within .flip-tap::after{animation:none;}
   }
+
+  /* ============================================================
+     HALO SIDEBAR — replaces the top navigation bar (the header
+     element is gone from the markup entirely). From the
+     "Halo Sidebar — Dark Glass Navigation Menu" pin: a slim
+     floating dark-glass icon rail with a soft glowing halo
+     light at its top. The rail stays DARK glass in both themes
+     (that is the pin's look, and it keeps the icons readable
+     on the light theme too).
+     Desktop: fixed at the left, vertically centred; the page
+     gets left padding so the rail never covers hero text or
+     cards. Mobile (<=900px): the same rail becomes a compact
+     floating bottom bar; the page gets bottom padding so it
+     never covers content, and the back-to-top button lifts
+     above it.
+     ============================================================ */
+  .halo-sidebar{
+    position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:90;
+    width:74px;display:flex;flex-direction:column;align-items:center;gap:7px;
+    padding:16px 0 14px;border-radius:30px;
+    background:linear-gradient(170deg,rgba(22,22,27,.78),rgba(9,9,12,.82) 55%,rgba(13,10,12,.85));
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 28px 54px -20px rgba(0,0,0,.85),0 0 34px -10px rgba(255,53,72,.30),inset 0 1px 0 rgba(255,255,255,.12);
+    color:#f4f4f6;
+  }
+  /* the halo — a soft glowing light source at the top of the rail */
+  .halo-light{
+    width:38px;height:38px;border-radius:50%;flex:none;margin-bottom:1px;
+    background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.98) 0%,rgba(255,166,178,.75) 34%,rgba(255,53,72,.38) 58%,rgba(255,53,72,0) 74%);
+    box-shadow:0 0 22px 5px rgba(255,53,72,.5),0 0 58px 16px rgba(255,53,72,.20);
+    animation:haloPulse 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes haloPulse{from{box-shadow:0 0 18px 4px rgba(255,53,72,.42),0 0 46px 12px rgba(255,53,72,.16);}to{box-shadow:0 0 26px 7px rgba(255,53,72,.6),0 0 68px 20px rgba(255,53,72,.26);}}
+  .halo-brand{
+    font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:.07em;line-height:1;
+    color:#fff;text-decoration:none;padding:4px 2px;white-space:nowrap;
+  }
+  .halo-brand span{color:var(--red);}
+  .halo-brand:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px;}
+  .halo-divider{width:34px;height:1px;flex:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);}
+  .halo-links{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .halo-link,.halo-cta{
+    position:relative;width:48px;height:48px;min-height:48px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;border-radius:16px;
+    color:#b9b9c4;text-decoration:none;
+    transition:background .3s ease,color .3s ease,box-shadow .3s ease,transform .3s var(--ease);
+  }
+  .halo-link svg{width:23px;height:23px;display:block;}
+  .halo-link:hover{color:#fff;background:rgba(255,255,255,.08);}
+  .halo-link:focus-visible,.halo-cta:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
+  /* active section — red glass fill, glow, and a marker bar on
+     the rail's outer edge (set by the scroll-spy script) */
+  .halo-link.active{
+    color:#fff;background:linear-gradient(150deg,rgba(255,53,72,.34),rgba(255,53,72,.14));
+    box-shadow:inset 0 0 0 1px rgba(255,120,135,.55),0 0 18px -2px rgba(255,53,72,.55);
+  }
+  .halo-link.active::before{
+    content:"";position:absolute;left:-13px;top:50%;transform:translateY(-50%);
+    width:3px;height:22px;border-radius:3px;background:var(--red);
+    box-shadow:0 0 10px rgba(255,53,72,.9);
+  }
+  /* LET'S COLLABORATE — solid red disc at the rail's lower end
+     (the hero keeps its own full CTA button as well) */
+  .halo-cta{
+    color:#fff;border-radius:50%;
+    background:linear-gradient(145deg,#e01e30,#a30d1e);
+    box-shadow:0 10px 22px -8px rgba(255,53,72,.65),0 0 16px -4px rgba(255,53,72,.6),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .halo-cta svg{width:21px;height:21px;display:block;}
+  .halo-cta:hover{transform:translateY(-2px);box-shadow:0 14px 26px -8px rgba(255,53,72,.75),0 0 24px -2px rgba(255,53,72,.7),inset 0 1px 0 rgba(255,255,255,.35);}
+  .halo-cta:active{transform:scale(.94);}
+  /* hover / focus label that slides out of the rail (desktop) */
+  .halo-tip{
+    position:absolute;left:calc(100% + 16px);top:50%;transform:translateY(-50%) translateX(-6px);
+    background:rgba(10,10,13,.92);border:1px solid rgba(255,255,255,.16);border-radius:9px;
+    color:#fff;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    padding:8px 12px;white-space:nowrap;pointer-events:none;
+    opacity:0;transition:opacity .25s ease,transform .25s ease;
+    box-shadow:0 14px 30px -12px rgba(0,0,0,.8);
+  }
+  .halo-link:hover .halo-tip,.halo-link:focus-visible .halo-tip,
+  .halo-cta:hover .halo-tip,.halo-cta:focus-visible .halo-tip{opacity:1;transform:translateY(-50%) translateX(0);}
+
+  /* the Dark/Light (Sleep/Work) switch, turned vertical to live
+     at the bottom of the rail: same tracks / faces / JS, the
+     frosted knob now glides up (Light, sun) and down (Dark,
+     moon) instead of left/right */
+  .halo-sidebar .theme-toggle{
+    width:44px;height:74px;min-height:74px;flex:none;margin-top:2px;
+  }
+  .halo-sidebar .tt-track{inset:0;}
+  .halo-sidebar .tt-label{display:none;}
+  .halo-sidebar .tt-knob{
+    --knob:38px;width:var(--knob);height:var(--knob);
+    left:50%;top:calc(100% - var(--knob) - 3px);transform:translateX(-50%);
+    transition:top .25s cubic-bezier(.45,0,.25,1),box-shadow .25s ease;
+  }
+  html[data-theme="light"] .halo-sidebar .tt-knob{left:50%;top:3px;}
+  .halo-sidebar .tt-face{inset:4px;}
+  .halo-sidebar .tt-face svg{width:19px;height:19px;}
+  html.theme-switching .halo-sidebar .theme-toggle .tt-knob{transition:top .25s cubic-bezier(.45,0,.25,1) !important;}
+
+  /* page shift — content clears the rail; no top bar remains,
+     so sections only need a small scroll margin */
+  @media (min-width:901px){
+    body{padding-left:104px;}
+    section[id],div[id="top"]{scroll-margin-top:24px;}
+  }
+  @media (max-width:900px){
+    section[id],div[id="top"]{scroll-margin-top:16px;}
+    body{padding-bottom:96px;}
+    .halo-sidebar{
+      left:50%;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+      width:auto;max-width:calc(100vw - 20px);
+      flex-direction:row;align-items:center;gap:2px;
+      padding:7px 9px;border-radius:999px;
+    }
+    .halo-light{width:22px;height:22px;margin:0 2px 0 0;box-shadow:0 0 14px 3px rgba(255,53,72,.5),0 0 30px 8px rgba(255,53,72,.18);}
+    .halo-brand,.halo-divider,.halo-cta{display:none;}
+    .halo-links{flex-direction:row;gap:2px;}
+    .halo-link{width:40px;height:44px;min-height:44px;border-radius:13px;}
+    .halo-link svg{width:21px;height:21px;}
+    .halo-link.active::before{left:50%;top:auto;bottom:-8px;transform:translateX(-50%);width:20px;height:3px;}
+    .halo-tip{display:none;}
+    .halo-sidebar .theme-toggle{width:40px;height:44px;min-height:44px;margin:0 0 0 2px;}
+    .halo-sidebar .tt-track{border-radius:14px;}
+    .halo-sidebar .tt-knob{--knob:32px;top:50%;left:calc(100% - var(--knob) - 3px);transform:translateY(-50%);transition:left .25s cubic-bezier(.45,0,.25,1),box-shadow .25s ease;}
+    html[data-theme="light"] .halo-sidebar .tt-knob{top:50%;left:3px;}
+    html.theme-switching .halo-sidebar .theme-toggle .tt-knob{transition:left .25s cubic-bezier(.45,0,.25,1) !important;}
+    .halo-sidebar .tt-face svg{width:16px;height:16px;}
+    .to-top{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
+  }
+  @media (max-width:380px){
+    .halo-link{width:36px;}
+    .halo-sidebar{padding:7px 6px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .halo-light{animation:none;}
+    .halo-link,.halo-cta,.halo-tip{transition:none;}
+    .halo-sidebar .tt-knob{transition:none;}
+  }
 </style>
 </head>
 <body>
@@ -1760,35 +1902,67 @@
 <div id="cursorRing" aria-hidden="true"></div>
 <div id="scrollProgress" aria-hidden="true"></div>
 
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top">IRFAN<span>.</span></a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#top"><b>01</b>Home</a>
-      <a href="#work"><b>02</b>Work</a>
-      <a href="#reviews"><b>03</b>Reviews</a>
-      <a href="#about"><b>04</b>About</a>
-      <a href="#skills"><b>05</b>Skills</a>
-      <a href="#journey"><b>06</b>Journey</a>
-      <a href="#contact"><b>07</b>Contact</a>
-    </nav>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
-      <span class="tt-track tt-track-dark" aria-hidden="true"></span>
-      <span class="tt-track tt-track-light" aria-hidden="true"></span>
-      <span class="tt-label tt-label-dark" aria-hidden="true">Dark</span>
-      <span class="tt-label tt-label-light" aria-hidden="true">Light</span>
-      <span class="tt-knob" aria-hidden="true">
-        <span class="tt-face tt-face-moon">
-          <svg viewBox="0 0 24 24" fill="#f7ead2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        </span>
-        <span class="tt-face tt-face-sun">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="#ffffff" stroke="none"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
-        </span>
-      </span>
-    </button>
-    <a class="btn btn-red btn-nav" href="#contact">Let's collaborate</a>
+<!-- HALO SIDEBAR — replaces the old top navigation bar entirely
+     (no top header, no logo row, no horizontal menu). A slim
+     floating dark-glass icon rail: halo glow at the top, IRFAN
+     brand mark, one icon per section, the LET'S COLLABORATE
+     CTA and the Dark/Light (Sleep/Work) switch at the bottom.
+     Desktop: fixed, left, vertically centred. Mobile: a compact
+     floating bottom bar with the same icons. -->
+<nav class="halo-sidebar" id="haloSidebar" aria-label="Main">
+  <div class="halo-light" aria-hidden="true"></div>
+  <a class="halo-brand" href="#top" aria-label="IRFAN — back to top">IRFAN<span>.</span></a>
+  <div class="halo-divider" aria-hidden="true"></div>
+  <div class="halo-links">
+    <a class="halo-link active" href="#top" data-sec="top" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span class="halo-tip" aria-hidden="true">Home</span>
+    </a>
+    <a class="halo-link" href="#work" data-sec="work" aria-label="Work">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="13" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/><path d="M3 13h18"/></svg>
+      <span class="halo-tip" aria-hidden="true">Work</span>
+    </a>
+    <a class="halo-link" href="#reviews" data-sec="reviews" aria-label="Reviews">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg>
+      <span class="halo-tip" aria-hidden="true">Reviews</span>
+    </a>
+    <a class="halo-link" href="#about" data-sec="about" aria-label="About">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+      <span class="halo-tip" aria-hidden="true">About</span>
+    </a>
+    <a class="halo-link" href="#skills" data-sec="skills" aria-label="Skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13.5 9 5 9-5"/></svg>
+      <span class="halo-tip" aria-hidden="true">Skills</span>
+    </a>
+    <a class="halo-link" href="#journey" data-sec="journey" aria-label="Journey">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      <span class="halo-tip" aria-hidden="true">Journey</span>
+    </a>
+    <a class="halo-link" href="#contact" data-sec="contact" aria-label="Contact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+      <span class="halo-tip" aria-hidden="true">Contact</span>
+    </a>
   </div>
-</header>
+  <div class="halo-divider" aria-hidden="true"></div>
+  <a class="halo-cta" href="#contact" aria-label="Let's collaborate — go to contact">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+    <span class="halo-tip" aria-hidden="true">Let's Collaborate</span>
+  </a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+    <span class="tt-track tt-track-dark" aria-hidden="true"></span>
+    <span class="tt-track tt-track-light" aria-hidden="true"></span>
+    <span class="tt-label tt-label-dark" aria-hidden="true">Dark</span>
+    <span class="tt-label tt-label-light" aria-hidden="true">Light</span>
+    <span class="tt-knob" aria-hidden="true">
+      <span class="tt-face tt-face-moon">
+        <svg viewBox="0 0 24 24" fill="#f7ead2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </span>
+      <span class="tt-face tt-face-sun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="#ffffff" stroke="none"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
+      </span>
+    </span>
+  </button>
+</nav>
 
 <main id="top">
 
@@ -2991,23 +3165,43 @@ var SITE_CONFIG = {
     });
   }
 
-  /* ---------- glass nav — active section indicator ---------- */
-  var secLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-  if (secLinks.length && 'IntersectionObserver' in window) {
-    var secMap = {};
-    secLinks.forEach(function (a) { secMap[a.getAttribute('href').slice(1)] = a; });
-    var so = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting && secMap[en.target.id]) {
-          secLinks.forEach(function (a) { a.classList.remove('active'); });
-          secMap[en.target.id].classList.add('active');
-        }
-      });
-    }, { rootMargin: '-38% 0px -55% 0px' });
-    ['top', 'work', 'about', 'skills', 'journey', 'contact'].forEach(function (id) {
-      var s = document.getElementById(id);
-      if (s) so.observe(s);
+  /* ---------- halo sidebar — active section indicator ----------
+     Scroll-spy: the current section is the last one whose top
+     has passed a line 40% down the viewport. "Home" tracks the
+     hero (the #top wrapper spans the whole page, so it cannot
+     be observed directly). Clicking a rail icon still uses the
+     browser's native smooth scroll via the anchor href. */
+  var secLinks = document.querySelectorAll('.halo-link[data-sec]');
+  if (secLinks.length) {
+    var spyTargets = [];
+    secLinks.forEach(function (a) {
+      var id = a.getAttribute('data-sec');
+      var el = id === 'top' ? document.querySelector('.hero') : document.getElementById(id);
+      if (el) spyTargets.push({ id: id, el: el, link: a });
     });
+    var spyTicking = false;
+    function spyRun() {
+      spyTicking = false;
+      var line = window.innerHeight * 0.4;
+      var current = spyTargets[0];
+      spyTargets.forEach(function (t) {
+        if (t.el.getBoundingClientRect().top <= line) current = t;
+      });
+      /* at the very bottom the contact section wins even if the
+         footer / ad below it fills the lower viewport */
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = spyTargets[spyTargets.length - 1];
+      }
+      secLinks.forEach(function (a) { a.classList.toggle('active', current && a === current.link); });
+      if (current) current.link.setAttribute('aria-current', 'true');
+      secLinks.forEach(function (a) { if (!current || a !== current.link) a.removeAttribute('aria-current'); });
+    }
+    function spyQueue() {
+      if (!spyTicking) { spyTicking = true; window.requestAnimationFrame(spyRun); }
+    }
+    window.addEventListener('scroll', spyQueue, { passive: true });
+    window.addEventListener('resize', spyQueue);
+    spyRun();
   }
 
   /* ---------- glass buttons — liquid ripple from the exact
