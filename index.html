@@ -923,22 +923,93 @@
      toggle). Only surfaces re-skin: red accents, the black
      flip-card back and the dark intro stay the same in both.
      ============================================================ */
+  /* Sleep/Work-style switch (from the pin), adapted to Dark/Light:
+     a wide capsule track, an oversized frosted-glass knob about
+     1.5x the track height overhanging above and below, and the
+     state label inside the track opposite the knob. Dark state:
+     translucent violet-blue track, knob RIGHT, glossy violet disc
+     with a cream crescent moon, "Dark" label on the left. Light
+     state: translucent honey-amber track, knob LEFT, golden disc
+     with a white sun, "Light" label on the right. Switching is a
+     fast ~0.25s: knob glides, track + icon + labels cross-fade in
+     parallel. State is read from html[data-theme], which the
+     existing toggle JS flips and saves — this block only restyles. */
   .theme-toggle{
-    flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;padding:0;
-    display:inline-flex;align-items:center;justify-content:center;color:var(--text);
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -10px rgba(0,0,0,.7);
-    transition:transform .3s var(--ease),border-color .3s,box-shadow .3s,background .3s;
+    --knob:57px;
+    position:relative;flex:none;width:104px;height:44px;min-height:44px;border-radius:999px;
+    cursor:pointer;padding:0;background:transparent;border:none;color:var(--text);
+    -webkit-tap-highlight-color:transparent;
   }
-  .theme-toggle:hover{border-color:rgba(255,53,72,.75);box-shadow:0 0 18px -4px rgba(255,53,72,.65),inset 0 1px 0 rgba(255,255,255,.22);}
-  .theme-toggle:active{transform:scale(.92);}
-  .theme-toggle:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
-  .theme-toggle svg{width:20px;height:20px;flex:none;}
-  /* dark mode shows the sun (tap → light); light shows the moon */
-  .theme-toggle .ic-moon{display:none;}
-  html[data-theme="light"] .theme-toggle .ic-sun{display:none;}
-  html[data-theme="light"] .theme-toggle .ic-moon{display:block;}
+  .theme-toggle:focus-visible{outline:2px solid var(--red);outline-offset:3px;}
+  .tt-track{
+    position:absolute;inset:3px 0;border-radius:999px;pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .tt-track-dark{
+    background:linear-gradient(120deg,rgba(84,70,160,.55),rgba(38,34,88,.62) 60%,rgba(26,24,64,.66));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(190,180,255,.22),inset 0 -8px 14px -8px rgba(0,0,0,.5);
+    opacity:1;
+  }
+  .tt-track-light{
+    background:linear-gradient(120deg,rgba(255,206,84,.6),rgba(255,176,32,.55) 60%,rgba(245,158,11,.5));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(146,94,0,.25),inset 0 -8px 14px -8px rgba(146,94,0,.35);
+    opacity:0;
+  }
+  html[data-theme="light"] .tt-track-dark{opacity:0;}
+  html[data-theme="light"] .tt-track-light{opacity:1;}
+  .tt-label{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
+    font-size:12.5px;font-weight:600;letter-spacing:.05em;line-height:1;
+    transition:opacity .25s ease;
+  }
+  .tt-label-dark{left:15px;color:#e6e1ff;opacity:1;}
+  .tt-label-light{right:15px;color:#7c4a03;opacity:0;}
+  html[data-theme="light"] .tt-label-dark{opacity:0;}
+  html[data-theme="light"] .tt-label-light{opacity:1;}
+  .tt-knob{
+    position:absolute;top:50%;left:calc(100% - var(--knob) + 3px);z-index:2;
+    width:var(--knob);height:var(--knob);border-radius:50%;
+    transform:translateY(-50%);
+    background:rgba(255,255,255,.26);
+    border:1px solid rgba(255,255,255,.55);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.65),inset 0 -4px 8px -4px rgba(0,0,0,.25);
+    transition:left .25s cubic-bezier(.45,0,.25,1),box-shadow .25s ease;
+  }
+  .theme-toggle:hover .tt-knob{box-shadow:0 10px 24px -6px rgba(0,0,0,.55),0 0 16px -4px rgba(255,255,255,.35),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -4px 8px -4px rgba(0,0,0,.25);}
+  html[data-theme="light"] .tt-knob{left:-3px;}
+  .tt-face{
+    position:absolute;inset:5px;border-radius:50%;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .25s ease;
+  }
+  .tt-face::after{
+    content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%);
+  }
+  .tt-face svg{width:25px;height:25px;position:relative;z-index:1;display:block;}
+  .tt-face-moon{
+    background:radial-gradient(circle at 34% 28%,#c4b0ff 0%,#8b5cf6 48%,#6d28d9 78%,#571f9e 100%);
+    box-shadow:inset 0 -6px 12px -6px rgba(30,0,60,.55),inset 0 4px 8px -4px rgba(255,255,255,.5);
+    opacity:1;
+  }
+  .tt-face-sun{
+    background:radial-gradient(circle at 34% 28%,#ffedb0 0%,#ffc21f 48%,#f59e0b 80%,#dd8500 100%);
+    box-shadow:inset 0 -6px 12px -6px rgba(120,60,0,.5),inset 0 4px 8px -4px rgba(255,255,255,.55);
+    opacity:0;
+  }
+  html[data-theme="light"] .tt-face-moon{opacity:0;}
+  html[data-theme="light"] .tt-face-sun{opacity:1;}
+  @media (max-width:480px){
+    .theme-toggle{width:86px;--knob:50px;}
+    .tt-label{font-size:11px;}
+    .tt-label-dark{left:11px;}
+    .tt-label-light{right:11px;}
+    .tt-face svg{width:21px;height:21px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tt-knob,.tt-track,.tt-face,.tt-label{transition:none;}
+  }
 
   /* brief cross-fade while the toggle flips the theme */
   html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{
@@ -946,6 +1017,13 @@
     transition-duration:.45s !important;
     transition-timing-function:ease !important;
   }
+  /* …but the switch itself keeps its own fast 0.25s choreography:
+     the blanket rule above would otherwise strip the knob's left
+     transition and the track/face/label opacity fades mid-flip */
+  html.theme-switching .theme-toggle .tt-knob{transition:left .25s cubic-bezier(.45,0,.25,1) !important;}
+  html.theme-switching .theme-toggle .tt-track,
+  html.theme-switching .theme-toggle .tt-face,
+  html.theme-switching .theme-toggle .tt-label{transition:opacity .25s ease !important;}
   @media (prefers-reduced-motion: reduce){
     html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none !important;}
     .theme-toggle{transition:none;}
@@ -983,11 +1061,8 @@
     box-shadow:0 18px 44px -22px rgba(30,10,14,.3),0 0 26px -10px rgba(255,53,72,.28),inset 0 1px 0 rgba(255,255,255,.75);
   }
   html[data-theme="light"] .nav-links a:hover{background:rgba(21,21,23,.05);}
-  html[data-theme="light"] .theme-toggle{
-    background:rgba(255,255,255,.65);border-color:rgba(21,21,23,.16);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px -12px rgba(30,10,14,.35);
-  }
-  html[data-theme="light"] .theme-toggle:hover{border-color:rgba(224,17,36,.65);box-shadow:0 0 18px -4px rgba(255,53,72,.5),inset 0 1px 0 rgba(255,255,255,.9);}
+  /* the theme switch is self-styled in both modes (violet track in
+     dark, honey track in light) — no light-mode override needed */
   /* light frosted glass cards */
   html[data-theme="light"] .hl,html[data-theme="light"] .skill,html[data-theme="light"] .soc,
   html[data-theme="light"] .proc,html[data-theme="light"] .rules li{
@@ -1375,6 +1450,273 @@
     #fSubmit{transition:none;}
     #fSubmit.loading svg{animation:none;}
   }
+
+  /* ============================================================
+     SOCIAL MEDIA BAR — recreated from the "Ui animation" pin,
+     recoloured from the pin's violet-to-teal to this site's
+     black/red: one centred glossy pill (deep red → black
+     diagonal gradient, darker toward the bottom, thin light
+     highlight along the top edge, soft red glow beneath)
+     holding one evenly spaced row of squircle brand tiles.
+     Entrance, once, on scroll into view: the bar starts as a
+     small narrow vertical pill, expands horizontally to full
+     width, then the tiles fan in from the left one at a time
+     with a slight overshoot. Hover/tap: lift + scale + glow.
+     ============================================================ */
+  .socbar-shell{max-width:700px;margin:0 auto 34px;}
+  .socbar{
+    --tile:52px;--barpy:14px;
+    position:relative;display:flex;align-items:center;justify-content:space-evenly;
+    gap:10px;width:100%;margin:0 auto;padding:var(--barpy) 18px;
+    border-radius:999px;overflow:hidden;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 46%,rgba(0,0,0,.42)),
+      linear-gradient(135deg,#8f1122 0%,#4d0813 34%,#1c0509 68%,#070708 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.38),
+      inset 0 -1px 0 rgba(0,0,0,.6),
+      0 24px 44px -16px rgba(0,0,0,.8),
+      0 20px 46px -12px rgba(255,53,72,.38);
+  }
+  .socbar-tile{
+    position:relative;z-index:1;flex:none;
+    width:var(--tile);height:var(--tile);border-radius:31%;
+    display:inline-flex;align-items:center;justify-content:center;color:#fff;
+    text-decoration:none;
+    transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+  }
+  .socbar-tile svg{width:26px;height:26px;display:block;}
+  .socbar-tile .ic-fb{width:15px;}
+  .socbar-tile:hover,.socbar-tile:focus-visible{
+    transform:translateY(-4px) scale(1.08);
+    box-shadow:0 12px 24px -8px rgba(0,0,0,.65),0 0 20px -2px var(--glow,rgba(255,255,255,.5));
+    outline:none;
+  }
+  .socbar-tile:active{transform:translateY(-1px) scale(1.03);}
+  .socbar-tile.is-chip{cursor:default;}
+  .socbar-tile.is-chip:hover{transform:none;box-shadow:none;}
+  .t-youtube{background:#ff0000;--glow:rgba(255,0,0,.6);}
+  .t-instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%);--glow:rgba(214,36,159,.55);}
+  .t-tiktok{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);--glow:rgba(37,244,238,.45);}
+  .t-facebook{background:#1877f2;--glow:rgba(24,119,242,.6);}
+  .t-pinterest{background:#e60023;--glow:rgba(230,0,35,.6);}
+  .t-amazon{background:#232f3e;--glow:rgba(255,153,0,.5);}
+  /* entrance states — only when JS is on; without JS (or before
+     the observer fires) nothing here hides the bar */
+  .js .socbar{opacity:0;}
+  .js .socbar:not(.is-in) .socbar-tile{opacity:0;}
+  .js .socbar.is-in{opacity:1;animation:socbarGrow .85s cubic-bezier(.22,.61,.21,1) both;}
+  @keyframes socbarGrow{
+    0%{width:60px;padding-top:30px;padding-bottom:30px;}
+    38%{width:60px;padding-top:30px;padding-bottom:30px;}
+    100%{width:100%;padding-top:var(--barpy);padding-bottom:var(--barpy);}
+  }
+  .js .socbar.is-in .socbar-tile{animation:tileIn .55s cubic-bezier(.34,1.35,.64,1) backwards;animation-delay:var(--td,.7s);}
+  @keyframes tileIn{
+    0%{opacity:0;transform:translateX(-36px) scale(.45);}
+    55%{opacity:1;transform:translateX(5px) scale(1.07);}
+    100%{opacity:1;transform:translateX(0) scale(1);}
+  }
+  @media (max-width:560px){
+    .socbar{--tile:42px;--barpy:12px;padding-left:12px;padding-right:12px;gap:6px;}
+    .socbar-tile svg{width:22px;height:22px;}
+    .socbar-tile .ic-fb{width:13px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .js .socbar{opacity:1;}
+    .js .socbar .socbar-tile{opacity:1;}
+    .js .socbar.is-in{animation:none;}
+    .js .socbar.is-in .socbar-tile{animation:none;}
+    .socbar-tile{transition:none;}
+  }
+
+  /* ============================================================
+     FEATURED WORK STRIP — from the "CSS hover effect animation"
+     pin: one row of tall full-bleed photo cards (roughly 1:2),
+     8px corners, 4px dark gaps so the row reads as one strip,
+     no border / outline / drop shadow, photo fills each card
+     edge to edge. Desktop hover-capable only: flex-grow width
+     expansion — at rest every card is 1fr; the hovered (or
+     keyboard-focused) card grows to 2fr while the others
+     shrink to 0.5fr, total row width fixed. Width only — no
+     lift, zoom or tilt. The info panel sits over the photo's
+     lower edge; description + View Project reveal on the
+     expanded card. Touch / small screens keep the stacked
+     layout above untouched.
+     ============================================================ */
+  @media (hover:hover) and (pointer:fine) and (min-width:901px){
+    .work-sec .work-grid{display:flex;gap:4px;height:clamp(340px,36vw,430px);}
+    .work-sec .work-grid .proj{
+      position:relative;flex:1 1 0;height:100%;
+      border:none;border-radius:8px;box-shadow:none;
+      background:#0a0a0b;backdrop-filter:none;-webkit-backdrop-filter:none;
+      transition:flex-grow .65s var(--ease),opacity .95s var(--ease),transform .95s var(--ease),filter .95s var(--ease),clip-path .95s var(--ease);
+      transition-delay:0s,var(--rvd,0s),var(--rvd,0s),var(--rvd,0s),var(--rvd,0s);
+    }
+    .work-sec .work-grid:hover .proj{flex-grow:.5;}
+    .work-sec .work-grid .proj:hover,.work-sec .work-grid .proj:focus-within{flex-grow:2;}
+    .work-sec .work-grid .proj:hover{box-shadow:none;border-color:transparent;}
+    .work-sec .work-grid .proj .thumb{position:absolute;inset:0;aspect-ratio:auto;background:#0a0a0b;z-index:1;}
+    .work-sec .work-grid .proj .thumb::after{display:none;}
+    .js .work-sec .work-grid .proj .thumb img,
+    .js .work-sec .work-grid .proj.is-in .thumb img,
+    .js .work-sec .work-grid .proj.is-in:hover .thumb img{transform:none;}
+    .work-sec .work-grid .proj .thumb-art .glyph{font-size:clamp(24px,2.4vw,38px);}
+    .work-sec .work-grid .proj .body{
+      position:absolute;left:0;right:0;bottom:0;z-index:2;flex:none;
+      padding:52px 14px 15px;gap:7px;justify-content:flex-end;
+      background:linear-gradient(180deg,rgba(3,3,5,0) 0%,rgba(3,3,5,.52) 46%,rgba(3,3,5,.9) 100%);
+      backdrop-filter:none;-webkit-backdrop-filter:none;
+    }
+    .work-sec .work-grid .proj .cat{color:#ff8291;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:.18em;}
+    .work-sec .work-grid .proj h3{color:#fff;font-size:25px;line-height:1.04;}
+    .work-sec .work-grid .proj .desc{color:#d7d7dc;flex:none;font-size:13.5px;line-height:1.5;}
+    .work-sec .work-grid .proj .desc,.work-sec .work-grid .proj .body .btn{
+      max-height:0;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;box-shadow:none;
+      transition:max-height .5s var(--ease),opacity .4s ease,box-shadow .4s ease,visibility 0s .5s;
+    }
+    .work-sec .work-grid .proj .body .btn{padding-top:0;padding-bottom:0;border-width:0;min-height:0;}
+    .work-sec .work-grid .proj:hover .desc,.work-sec .work-grid .proj:focus-within .desc{
+      max-height:110px;opacity:1;visibility:visible;
+      transition:max-height .55s var(--ease) .08s,opacity .45s ease .16s,visibility 0s;
+    }
+    .work-sec .work-grid .proj:hover .body .btn,.work-sec .work-grid .proj:focus-within .body .btn{
+      max-height:56px;opacity:1;visibility:visible;padding:12px 22px;border-width:1.5px;min-height:44px;
+      transition:max-height .55s var(--ease) .08s,opacity .45s ease .16s,padding .45s var(--ease) .08s,box-shadow .4s ease,visibility 0s;
+    }
+  }
+
+  /* ============================================================
+     REVIEWS — coverflow testimonial slider from the
+     "Responsive Testimonial Slider" pin, recoloured to this
+     site's black/red: one large card dead-centre face-on,
+     flanked by two smaller cards tilted away in 3D, round
+     red arrow buttons + pagination dots below. The cards stay
+     dark charcoal in light mode too (like the contact slab).
+     IMPORTANT: the three cards are open placeholder slots —
+     no invented names, quotes, star ratings or client photos.
+     Real reviews replace them when the user sends them.
+     ============================================================ */
+  .rev-stage{position:relative;height:478px;perspective:1400px;max-width:100%;}
+  .rev-card{
+    position:absolute;left:50%;top:50%;width:min(342px,82vw);
+    transform:translate(-50%,-50%);
+    background:linear-gradient(165deg,#191920 0%,#101014 70%);
+    border:1px solid rgba(255,53,72,.4);border-radius:26px;
+    box-shadow:0 30px 60px -22px rgba(0,0,0,.85);
+    padding:34px 28px 30px;text-align:center;color:#f4f4f6;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    transition:transform .65s var(--ease),opacity .65s var(--ease),box-shadow .65s var(--ease);
+  }
+  .rev-card.pos-0{transform:translate(-50%,-50%) rotateY(0deg) scale(1);opacity:1;z-index:3;box-shadow:0 34px 64px -20px rgba(0,0,0,.9),0 0 34px -8px rgba(255,53,72,.35);}
+  .rev-card.pos-l{transform:translate(-50%,-50%) translateX(-63%) rotateY(34deg) scale(.84);opacity:.72;z-index:2;cursor:pointer;}
+  .rev-card.pos-r{transform:translate(-50%,-50%) translateX(63%) rotateY(-34deg) scale(.84);opacity:.72;z-index:2;cursor:pointer;}
+  .rev-card.pos-hide{transform:translate(-50%,-50%) scale(.68);opacity:0;z-index:1;pointer-events:none;}
+  .rev-avatar{
+    width:84px;height:84px;border-radius:50%;flex:none;
+    border:4px solid var(--red);
+    background:radial-gradient(circle at 34% 28%,#2b2b33,#141419 72%);
+    box-shadow:0 0 0 5px rgba(255,53,72,.16),0 0 22px -2px rgba(255,53,72,.5);
+    display:flex;align-items:center;justify-content:center;color:var(--red);
+  }
+  .rev-name{font-size:21px;font-weight:700;margin:0;letter-spacing:.01em;color:#fff;}
+  .rev-pill{
+    font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#ff8291;
+    border:1px solid rgba(255,53,72,.5);background:rgba(255,53,72,.09);border-radius:999px;padding:6px 13px;
+  }
+  .rev-quote{color:#b9b9c4;margin:0;font-size:15px;line-height:1.6;max-width:34ch;}
+  .rev-link{color:#ff5c6e;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px;}
+  .rev-link:hover{color:#ff8291;text-decoration:underline;}
+  .rev-controls{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:4px;}
+  .rev-dots{display:flex;gap:2px;align-items:center;}
+  .rev-dot{
+    width:34px;height:44px;min-height:44px;border:none;padding:0;cursor:pointer;
+    background:transparent;position:relative;border-radius:8px;
+  }
+  .rev-dot::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:11px;height:11px;border-radius:999px;background:rgba(140,140,155,.45);
+    transition:width .35s var(--ease),background .35s;
+  }
+  .rev-dot.active::after{width:28px;background:var(--red);}
+  .rev-arrows{display:flex;gap:14px;}
+  .rev-arrow{
+    width:50px;height:50px;min-height:50px;border-radius:50%;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--red-btn);color:#fff;border:1px solid rgba(255,150,160,.5);
+    box-shadow:0 12px 26px -10px rgba(255,53,72,.55);
+    transition:background .3s,transform .3s var(--ease);
+  }
+  .rev-arrow:hover{background:var(--red-btn-hover);transform:translateY(-2px);}
+  .rev-arrow:active{transform:scale(.94);}
+  .rev-arrow:focus-visible,.rev-dot:focus-visible,.rev-link:focus-visible{outline:2px solid var(--red);outline-offset:3px;}
+  @media (max-width:560px){
+    .rev-stage{height:524px;}
+    .rev-card{padding:28px 20px 24px;}
+    .rev-card.pos-l{transform:translate(-50%,-50%) translateX(-56%) rotateY(38deg) scale(.8);}
+    .rev-card.pos-r{transform:translate(-50%,-50%) translateX(56%) rotateY(-38deg) scale(.8);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rev-card{transition:none;}
+    .rev-dot::after,.rev-arrow{transition:none;}
+  }
+
+  /* ============================================================
+     FLIP-CARD "TAP TO DISCOVER" — from the KUMONOSU hover pin
+     ("[TS]: Hover Animation (CSS Only)"), the pin's violet arc
+     recoloured to crimson red. Wide rounded rectangle (20px
+     radius, ~88% of the card width), flat near-black fill, no
+     icon, bold caps #e8e8e8 text. The glow is light, not a hard
+     border: a thin luminous outline, a blurred red halo and a
+     large diffuse red wash behind the button. On hover / tap /
+     keyboard focus of the front face, a bright crimson arc
+     travels around the button's edge — a conic layer rotating
+     behind it — while the button itself never moves, scales
+     or recolours. NOTE: the invisible .flip-hit button covers
+     the whole face and receives the pointer, so the triggers
+     hang off .flip-front :hover / :active / :focus-within,
+     not off the span itself. This block intentionally wins
+     over the Galaxy Glow group rules for .flip-tap above.
+     ============================================================ */
+  @property --ta-angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
+  .flip-front-ui .flip-tap{
+    position:relative;isolation:isolate;
+    width:88%;max-width:320px;justify-content:center;text-align:center;
+    padding:16px 12px;border-radius:20px;border:none;
+    background:#0a0a0c;color:#e8e8e8;
+    font-size:12.5px;font-weight:700;letter-spacing:.22em;
+    box-shadow:inset 0 0 0 1px rgba(255,130,150,.55),0 0 16px -2px rgba(255,31,61,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    transition:box-shadow .4s ease;
+  }
+  /* large soft diffuse red wash behind the button */
+  .flip-front-ui .flip-tap::before{
+    content:"";position:absolute;inset:-20px -14px;z-index:-2;border-radius:30px;
+    background:radial-gradient(58% 130% at 50% 50%,rgba(255,31,61,.5),rgba(255,31,61,.14) 55%,transparent 75%);
+    filter:blur(12px);opacity:.55;transform:none;
+    transition:opacity .4s ease;animation:none;
+  }
+  /* the travelling crimson arc — conic layer peeking around the rim */
+  .flip-front-ui .flip-tap::after{
+    content:"";position:absolute;inset:-3px;z-index:-1;border-radius:23px;
+    background:conic-gradient(from var(--ta-angle),
+      transparent 0deg,transparent 288deg,
+      rgba(230,0,35,.55) 322deg,#ff1f3d 344deg,#ff8fa3 352deg,transparent 360deg);
+    filter:blur(2.5px);opacity:0;transition:opacity .35s ease;
+  }
+  .flip-front:hover .flip-tap,.flip-front:active .flip-tap,.flip-front:focus-within .flip-tap{
+    background:#0a0a0c;color:#e8e8e8;border:none;transform:none;
+    box-shadow:inset 0 0 0 1px rgba(255,150,168,.85),0 0 24px -2px rgba(255,31,61,.65),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .flip-front:hover .flip-tap::before,.flip-front:active .flip-tap::before,.flip-front:focus-within .flip-tap::before{opacity:.95;}
+  .flip-front:hover .flip-tap::after,.flip-front:active .flip-tap::after,.flip-front:focus-within .flip-tap::after{
+    opacity:1;animation:taSpin 2.2s linear infinite;
+  }
+  @keyframes taSpin{to{--ta-angle:360deg;}}
+  @media (prefers-reduced-motion: reduce){
+    .flip-front-ui .flip-tap,.flip-front-ui .flip-tap::before,.flip-front-ui .flip-tap::after{transition:none;}
+    .flip-front:hover .flip-tap::after,.flip-front:active .flip-tap::after,.flip-front:focus-within .flip-tap::after{animation:none;}
+  }
 </style>
 </head>
 <body>
@@ -1424,14 +1766,25 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#top"><b>01</b>Home</a>
       <a href="#work"><b>02</b>Work</a>
-      <a href="#about"><b>03</b>About</a>
-      <a href="#skills"><b>04</b>Skills</a>
-      <a href="#journey"><b>05</b>Journey</a>
-      <a href="#contact"><b>06</b>Contact</a>
+      <a href="#reviews"><b>03</b>Reviews</a>
+      <a href="#about"><b>04</b>About</a>
+      <a href="#skills"><b>05</b>Skills</a>
+      <a href="#journey"><b>06</b>Journey</a>
+      <a href="#contact"><b>07</b>Contact</a>
     </nav>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
-      <svg class="ic-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <svg class="ic-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="tt-track tt-track-dark" aria-hidden="true"></span>
+      <span class="tt-track tt-track-light" aria-hidden="true"></span>
+      <span class="tt-label tt-label-dark" aria-hidden="true">Dark</span>
+      <span class="tt-label tt-label-light" aria-hidden="true">Light</span>
+      <span class="tt-knob" aria-hidden="true">
+        <span class="tt-face tt-face-moon">
+          <svg viewBox="0 0 24 24" fill="#f7ead2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </span>
+        <span class="tt-face tt-face-sun">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="#ffffff" stroke="none"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
+        </span>
+      </span>
     </button>
     <a class="btn btn-red btn-nav" href="#contact">Let's collaborate</a>
   </div>
@@ -1466,10 +1819,7 @@
                   <div class="flip-front-ui" aria-hidden="true">
                     <span class="ff-name">Irfan Ullah</span>
                     <span class="ff-role">AI Content Creator</span>
-                    <span class="flip-tap">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      Tap to discover
-                    </span>
+                    <span class="flip-tap">Tap to discover</span>
                   </div>
                   <button class="flip-hit" id="flipToBack" type="button" aria-label="Flip profile card to view Irfan Ullah's bio"></button>
                 </div>
@@ -1713,6 +2063,66 @@
     </div>
   </section>
 
+  <!-- REVIEWS — coverflow slider. The three cards are open
+       placeholder slots until real client reviews arrive:
+       no invented names, quotes, ratings or photos. -->
+  <section id="reviews">
+    <div class="wrap">
+      <div class="sec-head" data-rv="up">
+        <h2>Reviews</h2>
+        <p data-rv="up" style="--rvd:.12s">What clients and collaborators say about working with IRFAN.</p>
+      </div>
+      <div class="rev-stage" id="revStage" data-rv="up">
+
+        <article class="rev-card pos-0">
+          <div class="rev-avatar" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6H4zm10 0v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6h-6z"/></svg>
+          </div>
+          <h3 class="rev-name">Your review here</h3>
+          <span class="rev-pill">Review slot 1 · Open</span>
+          <p class="rev-quote">This space is reserved for a genuine review from a client or collaborator. Worked with IRFAN on a video, a campaign or a design? Send your feedback and it can be featured here.</p>
+          <a class="rev-link" href="#contact">Send your feedback</a>
+        </article>
+
+        <article class="rev-card pos-r" aria-hidden="true">
+          <div class="rev-avatar" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6H4zm10 0v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6h-6z"/></svg>
+          </div>
+          <h3 class="rev-name">Your review here</h3>
+          <span class="rev-pill">Review slot 2 · Open</span>
+          <p class="rev-quote">This space is reserved for a genuine review from a client or collaborator. Worked with IRFAN on a video, a campaign or a design? Send your feedback and it can be featured here.</p>
+          <a class="rev-link" href="#contact" tabindex="-1">Send your feedback</a>
+        </article>
+
+        <article class="rev-card pos-l" aria-hidden="true">
+          <div class="rev-avatar" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6H4zm10 0v-6a5 5 0 0 1 5-5v3a2 2 0 0 0-2 2h3v6h-6z"/></svg>
+          </div>
+          <h3 class="rev-name">Your review here</h3>
+          <span class="rev-pill">Review slot 3 · Open</span>
+          <p class="rev-quote">This space is reserved for a genuine review from a client or collaborator. Worked with IRFAN on a video, a campaign or a design? Send your feedback and it can be featured here.</p>
+          <a class="rev-link" href="#contact" tabindex="-1">Send your feedback</a>
+        </article>
+
+      </div>
+      <div class="rev-controls">
+        <div class="rev-dots">
+          <button class="rev-dot active" type="button" data-rev="0" aria-label="Show review slot 1" aria-current="true"></button>
+          <button class="rev-dot" type="button" data-rev="1" aria-label="Show review slot 2"></button>
+          <button class="rev-dot" type="button" data-rev="2" aria-label="Show review slot 3"></button>
+        </div>
+        <div class="rev-arrows">
+          <button class="rev-arrow" id="revPrev" type="button" aria-label="Previous review slot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="rev-arrow" id="revNext" type="button" aria-label="Next review slot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ABOUT -->
   <section id="about">
     <div class="wrap">
@@ -1872,6 +2282,28 @@
         <h2>Social Media</h2>
         <p data-rv="up" style="--rvd:.12s">One creator, one brand — NEXA-1st — across every platform.</p>
       </div>
+      <div class="socbar-shell">
+        <div class="socbar" id="socBar">
+          <a class="socbar-tile t-youtube" style="--td:.72s" href="https://www.youtube.com/@irfan.motogp" target="_blank" rel="noopener" aria-label="IRFAN on YouTube — @irfan.motogp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l11-6.86a1.02 1.02 0 0 0 0-1.76l-11-6.86A1.02 1.02 0 0 0 8 5.14z"/></svg>
+          </a>
+          <a class="socbar-tile t-instagram" style="--td:.81s" href="https://www.instagram.com/irfan.motogp/" target="_blank" rel="noopener" aria-label="IRFAN on Instagram — @irfan.motogp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="socbar-tile t-tiktok" style="--td:.90s" href="https://www.tiktok.com/@irfan_gd" target="_blank" rel="noopener" aria-label="IRFAN on TikTok — @irfan_gd">
+            <svg viewBox="0 0 448 512" aria-hidden="true"><path transform="translate(-16 0)" fill="#25f4ee" d="M448 209.9a210.1 210.1 0 0 1-122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a95.6 95.6 0 1 0 55.9 87.7V0h88.2a241.7 241.7 0 1 0 118.9 209.9z"/><path transform="translate(16 0)" fill="#fe2c55" d="M448 209.9a210.1 210.1 0 0 1-122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a95.6 95.6 0 1 0 55.9 87.7V0h88.2a241.7 241.7 0 1 0 118.9 209.9z"/><path fill="#ffffff" d="M448 209.9a210.1 210.1 0 0 1-122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a95.6 95.6 0 1 0 55.9 87.7V0h88.2a241.7 241.7 0 1 0 118.9 209.9z"/></svg>
+          </a>
+          <a class="socbar-tile t-facebook" style="--td:.99s" href="https://www.facebook.com/XITIXPresents" target="_blank" rel="noopener" aria-label="IRFAN on Facebook — XITIX Presents">
+            <svg class="ic-fb" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true"><path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg>
+          </a>
+          <a class="socbar-tile t-pinterest" style="--td:1.08s" href="https://pin.it/2Mt5IG13B" target="_blank" rel="noopener" aria-label="IRFAN on Pinterest">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>
+          </a>
+          <span class="socbar-tile t-amazon is-chip" style="--td:1.17s" role="img" aria-label="Amazon — IRFAN storefront">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><text x="24" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#ffffff">a</text><path d="M13.5 30.5c6.8 4.9 14.2 4.9 21 0" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M32.6 26.8l3.6 1.1-1 3.6z" fill="#ffffff"/></svg>
+          </span>
+        </div>
+      </div>
       <div class="soc-grid" data-rv-group>
 
         <div class="soc" data-rv="up">
@@ -2030,6 +2462,7 @@
     <nav class="f-links" aria-label="Footer">
       <a href="#top">Home</a>
       <a href="#work">Work</a>
+      <a href="#reviews">Reviews</a>
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
       <a href="#journey">Journey</a>
@@ -2203,6 +2636,96 @@ var SITE_CONFIG = {
     });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
   });
+
+  /* work cards — on touch / small screens there is no hover
+     expansion, so tapping anywhere on a card (not just its
+     View Project button) opens the same preview dialog */
+  if (window.matchMedia && window.matchMedia('(hover: none), (max-width: 900px)').matches) {
+    document.querySelectorAll('.proj').forEach(function (card) {
+      var btn = card.querySelector('[data-preview]');
+      if (!btn) return;
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('button, a')) return;
+        var d = document.getElementById(btn.getAttribute('data-preview'));
+        if (d && d.showModal && !d.open) d.showModal();
+      });
+    });
+  }
+
+  /* reviews coverflow — three placeholder slots on a rotating
+     stage: arrows, dots, side-card clicks and swipe all move
+     the centre card; it auto-advances slowly and pauses while
+     the visitor hovers, focuses or touches it */
+  var revStage = document.getElementById('revStage');
+  if (revStage) {
+    var revCards = Array.prototype.slice.call(revStage.querySelectorAll('.rev-card'));
+    var revDots = Array.prototype.slice.call(document.querySelectorAll('.rev-dot'));
+    var revIndex = 0;
+    var revTimer = null;
+    function revRender() {
+      revCards.forEach(function (card, i) {
+        var d = (i - revIndex) % revCards.length;
+        if (d < 0) d += revCards.length;
+        if (d > revCards.length / 2) d -= revCards.length;
+        card.classList.toggle('pos-0', d === 0);
+        card.classList.toggle('pos-l', d === -1);
+        card.classList.toggle('pos-r', d === 1);
+        card.classList.toggle('pos-hide', Math.abs(d) > 1);
+        card.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+        card.querySelectorAll('a, button').forEach(function (el) { el.tabIndex = d === 0 ? 0 : -1; });
+      });
+      revDots.forEach(function (dot, i) {
+        dot.classList.toggle('active', i === revIndex);
+        if (i === revIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+    function revGo(n) {
+      revIndex = ((n % revCards.length) + revCards.length) % revCards.length;
+      revRender();
+    }
+    function revStop() { if (revTimer) { clearInterval(revTimer); revTimer = null; } }
+    function revPlay() {
+      revStop();
+      if (reduce) return;
+      revTimer = setInterval(function () { revGo(revIndex + 1); }, 5200);
+    }
+    var revPrev = document.getElementById('revPrev');
+    var revNext = document.getElementById('revNext');
+    if (revPrev) revPrev.addEventListener('click', function () { revGo(revIndex - 1); revPlay(); });
+    if (revNext) revNext.addEventListener('click', function () { revGo(revIndex + 1); revPlay(); });
+    revDots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        revGo(parseInt(dot.getAttribute('data-rev'), 10) || 0);
+        revPlay();
+      });
+    });
+    revCards.forEach(function (card, i) {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) return;
+        if (i !== revIndex) revGo(i);
+      });
+    });
+    var revTx = null;
+    revStage.addEventListener('touchstart', function (e) {
+      revTx = e.changedTouches[0].clientX;
+      revStop();
+    }, { passive: true });
+    revStage.addEventListener('touchend', function (e) {
+      if (revTx === null) return;
+      var dx = e.changedTouches[0].clientX - revTx;
+      if (dx > 42) revGo(revIndex - 1);
+      else if (dx < -42) revGo(revIndex + 1);
+      revTx = null;
+      revPlay();
+    }, { passive: true });
+    revStage.addEventListener('mouseenter', revStop);
+    revStage.addEventListener('mouseleave', revPlay);
+    revStage.addEventListener('focusin', revStop);
+    revStage.addEventListener('focusout', revPlay);
+    revRender();
+    revPlay();
+  }
 
   /* 3D flip profile card — tap/click either face to flip.
      A lock during the 800ms turn prevents accidental double
@@ -2762,6 +3285,34 @@ var SITE_CONFIG = {
       document.hidden ? stop() : start();
     });
   }
+})();
+</script>
+
+<script>
+/* ============================================================
+   SOCIAL BAR ENTRANCE — adds .is-in once when the bar scrolls
+   into view; the CSS keyframes then grow the pill from its
+   narrow vertical start to full width and fan the tiles in.
+   Reduced motion (or no IntersectionObserver) shows the bar
+   settled immediately; a 6s failsafe means it is never left
+   hidden whatever the scroll state.
+   ============================================================ */
+(function () {
+  var bar = document.getElementById('socBar');
+  if (!bar) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    bar.classList.add('is-in');
+    return;
+  }
+  var so = new IntersectionObserver(function (entries) {
+    if (entries[0].isIntersecting) {
+      bar.classList.add('is-in');
+      so.disconnect();
+    }
+  }, { threshold: 0.2, rootMargin: '0px 0px 12% 0px' });
+  so.observe(bar);
+  setTimeout(function () { bar.classList.add('is-in'); }, 6000);
 })();
 </script>
 
