@@ -378,7 +378,10 @@
     animation:introFailsafe .6s ease 2.9s forwards;
   }
   .js .intro{display:flex;}
-  .intro-done{transform:translateY(-100%);pointer-events:none;}
+  /* scoped to the overlay ONLY — this class is also added to <body> by the
+     intro scripts, and an unscoped transform here slid the whole page
+     off-screen (the black-screen bug) */
+  .intro.intro-done{transform:translateY(-100%);pointer-events:none;}
   @keyframes introFailsafe{to{opacity:0;visibility:hidden;}}
   .intro-logo{font-family:"Bebas Neue",sans-serif;font-size:clamp(72px,15vw,150px);letter-spacing:.1em;color:#fff;line-height:1;}
   .intro-logo .l{display:inline-block;}
@@ -876,7 +879,6 @@
        stays on screen and the hero is never left un-revealed */
     setTimeout(function () {
       document.body.classList.remove('intro-playing');
-      document.body.classList.add('intro-done');
       document.documentElement.classList.add('hero-in');
       var i = document.getElementById('intro');
       if (i) i.style.display = 'none';
@@ -1850,7 +1852,6 @@ var SITE_CONFIG = {
     if (introDone) return;
     introDone = true;
     document.body.classList.remove('intro-playing');
-    document.body.classList.add('intro-done');
     document.dispatchEvent(new Event('intro-done'));
     startHero();
     if (intro) {
@@ -1862,7 +1863,6 @@ var SITE_CONFIG = {
     if (reduce) {
       if (intro.parentNode) intro.parentNode.removeChild(intro);
       introDone = true;
-      document.body.classList.add('intro-done');
       startHero();
     } else {
       intro.addEventListener('click', endIntro);
